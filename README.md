@@ -29,13 +29,31 @@ Every edge can be remapped or switched off from the menu bar panel.
 - Launches at login, starts itself on every restart
 - Minimal icon, simple name, no account, no tracking, no network
 
-## Download
+## Download and setup
 
-Grab the latest `Slip.dmg` from
-[Releases](https://github.com/virtuoso-04/Slip/releases), open it, drag
-Slip into Applications, and launch it. Setup is automated: no permission
-grant in no-override mode, and Slip starts at login by itself. The DMG is
-built and published automatically by GitHub Actions on every version tag.
+Setup is automated. No terminal, no permission grant, no account.
+
+1. Download the latest `Slip-vX.Y.Z.dmg` from
+   [Releases](https://github.com/virtuoso-04/Slip/releases).
+2. Open the DMG and drag **Slip** into **Applications**.
+3. Launch Slip from Applications. First launch only: if macOS blocks it,
+   right-click Slip and choose **Open**, or allow it in System Settings,
+   Privacy & Security. This is because the build is ad-hoc signed rather
+   than notarised.
+4. Look for the **◧** icon in the menu bar. Slip has no window and no
+   Dock icon. Click ◧ to customise edges, sensitivity, haptics and more.
+5. Slide one finger along the right edge for volume or the left edge for
+   brightness. That is it.
+
+Slip starts at login by itself, so it is ready after every restart.
+Default no-override mode needs no System & App Protection Override and
+no Accessibility grant. Pointer holding and the typing guard are the only
+features that use that optional grant, and they stay off until you turn
+no-override mode off in the panel.
+
+To uninstall: quit Slip from the ◧ panel, drag Slip from Applications to
+the Trash, and remove it from System Settings, General, Login Items if
+it is listed there.
 
 ## Install from source
 
@@ -64,12 +82,27 @@ macOS has no public API for raw trackpad finger positions, so Slip reads
 contact frames from Apple's private MultitouchSupport framework, resolved
 with `dlopen`/`dlsym` so a missing symbol disables the feature instead of
 crashing. A gesture must start at the edge, so normal pointer movement
-never becomes a slide. Volume and brightness are changed by posting the
-system directly and shows its own minimal HUD, so no permission grant
-is required. An optional media-key mode is available in settings.
+never becomes a slide. In no-override mode Slip changes volume through
+CoreAudio, brightness and keyboard light through the same private
+frameworks the system keys use, and media transport through MediaRemote,
+showing its own minimal HUD. An optional media-key mode is available in
+settings for people who prefer the native HUD.
 
 Because it uses a private framework, Slip is a personal build rather than
 App Store material, and a macOS update could break touch reading.
+
+## Releasing a new version (maintainer)
+
+The DMG is built and published automatically by GitHub Actions:
+
+1. Bump the version in `scripts/build-app.sh` and push to `main`.
+2. On GitHub, open **Actions**, choose **Build and release Slip.dmg**,
+   click **Run workflow**, and enter the version, for example `v0.7.0`.
+   Pushing a `v*` tag does the same thing.
+3. GitHub's Mac runner runs the tests, builds `Slip.app`, packages
+   `Slip-vX.Y.Z.dmg` with drag-to-Applications setup plus a SHA-256
+   checksum, and publishes both under
+   [Releases](https://github.com/virtuoso-04/Slip/releases).
 
 ## Privacy
 
