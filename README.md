@@ -29,7 +29,15 @@ Every edge can be remapped or switched off from the menu bar panel.
 - Launches at login, starts itself on every restart
 - Minimal icon, simple name, no account, no tracking, no network
 
-## Install
+## Download
+
+Grab the latest `Slip.dmg` from
+[Releases](https://github.com/virtuoso-04/Slip/releases), open it, drag
+Slip into Applications, and launch it. Setup is automated: no permission
+grant in no-override mode, and Slip starts at login by itself. The DMG is
+built and published automatically by GitHub Actions on every version tag.
+
+## Install from source
 
 Requires macOS 13 or later and a MacBook trackpad. Build from source:
 
