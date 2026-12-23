@@ -14,6 +14,7 @@ final class Settings: ObservableObject {
     @Published var hapticStrength: Double { didSet { save(hapticStrength, "hapticStrength") } }
     @Published var pointerFreezeEnabled: Bool { didSet { save(pointerFreezeEnabled, "pointerFreezeEnabled") } }
     @Published var palmProtection: Bool { didSet { save(palmProtection, "palmProtection") } }
+    @Published var noOverrideMode: Bool { didSet { save(noOverrideMode, "noOverrideMode") } }
     private var syncingLaunchAtLogin = false
     @Published var launchAtLogin: Bool {
         didSet {
@@ -39,6 +40,7 @@ final class Settings: ObservableObject {
         hapticStrength = Self.clamp(defaults.object(forKey: "hapticStrength") as? Double ?? 2, 1...3, 2)
         pointerFreezeEnabled = defaults.object(forKey: "pointerFreezeEnabled") as? Bool ?? true
         palmProtection = defaults.object(forKey: "palmProtection") as? Bool ?? true
+        noOverrideMode = defaults.object(forKey: "noOverrideMode") as? Bool ?? true
         launchAtLogin = LaunchAtLogin.isEnabled
         edgeWidth = Self.clamp(defaults.object(forKey: "edgeWidth") as? Double ?? 0.055, 0.03...0.10, 0.055)
         sensitivity = Self.clamp(defaults.object(forKey: "sensitivity") as? Double ?? 1.0, 0.5...1.8, 1.0)
@@ -151,6 +153,9 @@ struct SettingsView: View {
                 }
                 Toggle("Hold pointer still while sliding", isOn: $settings.pointerFreezeEnabled)
                 Toggle("Palm protection while typing", isOn: $settings.palmProtection)
+                Toggle("No-override mode (recommended)", isOn: $settings.noOverrideMode)
+                Text("Slip controls volume, brightness, keyboard light and media directly, with its own HUD. No System & App Protection Override, no Accessibility grant. Pointer holding and the typing guard need that grant, so they stay off in this mode.")
+                    .font(.caption2).foregroundStyle(.secondary)
                 Toggle("Launch at login", isOn: $settings.launchAtLogin)
 
                 Divider()
@@ -160,7 +165,7 @@ struct SettingsView: View {
                           systemImage: "checkmark.circle.fill")
                         .font(.caption).foregroundStyle(.secondary)
                 } else {
-                    Label("Access not granted, so media keys will not be sent. Slip asks for nothing else: no files, no clipboard, no network, no screen reading.",
+                    Label("Access not granted. In no-override mode Slip still works fully; the grant only adds pointer holding and the typing guard.",
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(.secondary)
                     Button("Open Privacy Settings") { settings.openPermissionSettings() }

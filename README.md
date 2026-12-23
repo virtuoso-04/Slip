@@ -42,11 +42,13 @@ cp -R Slip.app /Applications/
 open /Applications/Slip.app
 ```
 
-Then grant Slip access in System Settings, Privacy & Security,
-System & App Protection Override (Accessibility on older macOS).
-Slip needs that one grant to send media keys and hold the pointer still.
-It never reads your screen, files, clipboard or network. See
-[SECURITY.md](SECURITY.md) for the full audit.
+No permission grant is needed. Slip's default no-override mode controls
+volume through CoreAudio, brightness and keyboard light through the same
+private frameworks the system keys use, and media transport through
+MediaRemote, with its own small HUD. No System & App Protection Override,
+no Accessibility grant, and it never reads your screen, files, clipboard
+or network. The optional grant only adds pointer holding and the typing
+guard. See [SECURITY.md](SECURITY.md) for the full audit.
 
 ## How it works
 
@@ -55,7 +57,8 @@ contact frames from Apple's private MultitouchSupport framework, resolved
 with `dlopen`/`dlsym` so a missing symbol disables the feature instead of
 crashing. A gesture must start at the edge, so normal pointer movement
 never becomes a slide. Volume and brightness are changed by posting the
-same media keys your keyboard sends, so macOS shows its native HUD.
+system directly and shows its own minimal HUD, so no permission grant
+is required. An optional media-key mode is available in settings.
 
 Because it uses a private framework, Slip is a personal build rather than
 App Store material, and a macOS update could break touch reading.

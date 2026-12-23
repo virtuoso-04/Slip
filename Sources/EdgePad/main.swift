@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let reader = MultitouchReader()
     private let pointerFreeze = PointerFreeze()
     private let haptics = Haptics()
+    private let hud = SlipHUD()
     private let settings = Settings()
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
@@ -51,7 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     return
                 }
                 let actions = self.engine.handle(touches: touches, time: timestamp)
-                PointerFreeze.isFrozen = self.settings.pointerFreezeEnabled && self.engine.isSliding
+                PointerFreeze.isFrozen = !self.settings.noOverrideMode && self.settings.pointerFreezeEnabled && self.engine.isSliding
                 for action in actions {
                     // Rate limit: even if something upstream goes wrong,
                     // Slip cannot fire media keys in a runaway loop.
@@ -62,7 +63,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                     self.actionsInWindow += 1
                     guard self.actionsInWindow <= 60 else { break }
-                    MediaKeys.perform(action)
+                    if self.settings.noOverrideMode {
+                        if let shown = DirectControls.perform(action) {
+                            self.hud.show(shown.label, level: shown.level)
+                        }
+                    } else {
+                        MediaKeys.perform(action)
+                    }
                     if self.settings.hapticsEnabled {
                         self.haptics.tick(strength: self.settings.hapticStrength)
                     }
@@ -126,7 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             PointerFreeze.isFrozen = false
             engine.reset()
         }
-        if settings.pointerFreezeEnabled {
+        if settings.pointerFreezeEnabled && !settings.noOverrideMode {
             startPointerFreezeWhenAllowed()
         } else {
             freezeRetryTimer?.invalidate()
