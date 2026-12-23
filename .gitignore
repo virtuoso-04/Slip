@@ -1,0 +1,4 @@
+.build/
+Slip.app/
+*.app/
+.DS_Store
