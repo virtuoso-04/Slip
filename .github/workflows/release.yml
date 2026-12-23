@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift test
-      - run: ./scripts/build-app.sh
+      - run: bash scripts/build-app.sh
       - name: Package Slip.dmg
         run: |
           VERSION="${{ github.event.inputs.version || github.ref_name }}"
